@@ -60,6 +60,11 @@ function M.update(window)
     -- the app's state but kept the window maximized.
     held[address] = nil
     set_state(window, NONE, NONE)
+  elseif window.fullscreen == MAXIMIZED and window.fullscreen_client == FULLSCREEN then
+    -- Put in this state by something else, for example a script that hands
+    -- fullscreen from one window to the next. Without this, the fullscreen key
+    -- would have to be pressed twice to leave.
+    held[address] = true
   elseif window.fullscreen ~= MAXIMIZED then
     held[address] = nil
   end
