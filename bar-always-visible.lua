@@ -82,8 +82,27 @@ hl.on("window.update_rules", function(window)
   end
 end)
 
+-- Forgets windows that are gone. A destroyed window may arrive without its
+-- address, so the list is checked against the windows that still exist.
+function M.forget_closed()
+  local open = {}
+  for _, window in ipairs(hl.get_windows()) do
+    if window.address then
+      open[window.address] = true
+    end
+  end
+  for address in pairs(held) do
+    if not open[address] then
+      held[address] = nil
+    end
+  end
+end
+
 hl.on("window.destroy", function(window)
-  held[window.address] = nil
+  if window and window.address then
+    held[window.address] = nil
+  end
+  M.forget_closed()
 end)
 
 if M.flush then
